@@ -191,30 +191,43 @@ function centerLine(line: string, width: number): string {
 	return leftPad > 0 ? " ".repeat(leftPad) + line : line;
 }
 
-function centerBlock(lines: string[], width: number): string {
-	return lines.map((line) => centerLine(line, width)).join("\n");
+/**
+ * Center a multi-line ASCII-art block as a single rigid unit: every row gets
+ * the same left-pad, based on the block's widest row. Unlike centering each
+ * row independently, this preserves the art's internal alignment — required
+ * for anything that isn't left/right symmetric on every row (e.g. a logo
+ * shaped like a letter rather than a circle).
+ */
+function centerRigidBlock(lines: string[], width: number): string[] {
+	const maxContentWidth = Math.max(0, ...lines.map(visibleWidth));
+	const leftPad = Math.max(0, Math.floor((width - maxContentWidth) / 2));
+	const pad = leftPad > 0 ? " ".repeat(leftPad) : "";
+	return lines.map((line) => pad + line);
 }
 
 /**
- * Welcome banner: a centered ASCII mark, app name, tagline, and a tooltip-style
+ * Welcome banner: a centered ASCII logo, app name, tagline, and a tooltip-style
  * hint line, followed by (collapsed) a short "press for more" nudge or
- * (expanded) the full keybinding list and onboarding note. The centered block
- * is recomputed on every render since it depends on the current terminal width.
+ * (expanded) the full keybinding list and onboarding note. Centering is
+ * recomputed on every render since it depends on the current terminal width.
  */
 class WelcomeBanner extends Text implements Expandable {
-	private readonly getCenteredLines: () => string[];
+	private readonly getLogoLines: () => string[];
+	private readonly getHeaderLines: () => string[];
 	private readonly getCollapsedTail: () => string;
 	private readonly getExpandedTail: () => string;
 	private expanded: boolean;
 
 	constructor(
-		getCenteredLines: () => string[],
+		getLogoLines: () => string[],
+		getHeaderLines: () => string[],
 		getCollapsedTail: () => string,
 		getExpandedTail: () => string,
 		expanded = false,
 	) {
 		super("", 0, 0);
-		this.getCenteredLines = getCenteredLines;
+		this.getLogoLines = getLogoLines;
+		this.getHeaderLines = getHeaderLines;
 		this.getCollapsedTail = getCollapsedTail;
 		this.getExpandedTail = getExpandedTail;
 		this.expanded = expanded;
@@ -226,24 +239,26 @@ class WelcomeBanner extends Text implements Expandable {
 	}
 
 	render(width: number): string[] {
-		const centered = centerBlock(this.getCenteredLines(), width);
+		const logo = centerRigidBlock(this.getLogoLines(), width).join("\n");
+		const header = this.getHeaderLines()
+			.map((line) => centerLine(line, width))
+			.join("\n");
 		const tail = this.expanded ? this.getExpandedTail() : this.getCollapsedTail();
-		this.setText(`${centered}\n\n${tail}`);
+		this.setText(`${logo}\n\n${header}\n\n${tail}`);
 		return super.render(width);
 	}
 }
 
-/** ASCII mark for the welcome banner: a ring, evoking "loophole". */
+/** ASCII mark for the welcome banner, derived from the Loophole Code app icon. */
 const WELCOME_LOGO_LINES = [
-	"    ████████████████",
-	"   ██████████████████",
-	"  ███████      ███████",
-	" ██████          ██████",
-	" ██████     •    ██████",
-	" ██████          ██████",
-	"  ███████      ███████",
-	"   ██████████████████",
-	"    ████████████████",
+	"  @@/",
+	" /@@*",
+	" @@@*",
+	"*@@@    **",
+	"/@@@ */@@*",
+	"/@@@@@@@@*",
+	"/@@@@@@@@@*",
+	" /@@@@//*",
 ];
 
 const WELCOME_TAGLINE = "There's always a way through.";
@@ -746,6 +761,7 @@ export class InteractiveMode {
 
 		// Add header with keybindings from config (unless silenced)
 		if (this.options.verbose || !this.settingsManager.getQuietStartup()) {
+			const logoLines = WELCOME_LOGO_LINES.map((line) => theme.fg("accent", line));
 			const nameLine = theme.bold(theme.fg("accent", "Loophole Code"));
 			const taglineLine = theme.bold(WELCOME_TAGLINE);
 			const hintLine = [
@@ -753,14 +769,7 @@ export class InteractiveMode {
 				rawKeyHint("!", "to run bash"),
 				rawKeyHint("drop files", "to attach"),
 			].join(theme.fg("muted", " · "));
-			const centeredLines = [
-				...WELCOME_LOGO_LINES.map((line) => theme.fg("accent", line)),
-				"",
-				nameLine,
-				taglineLine,
-				"",
-				hintLine,
-			];
+			const headerLines = [nameLine, taglineLine, "", hintLine];
 
 			// Build startup instructions using keybinding hint helpers
 			const hint = (keybinding: AppKeybinding, description: string) => keyHint(keybinding, description);
@@ -792,7 +801,8 @@ export class InteractiveMode {
 				"Loophole Code can explain its own features and look up its docs. Ask it how to use or extend Loophole Code.",
 			);
 			this.builtInHeader = new WelcomeBanner(
-				() => centeredLines,
+				() => logoLines,
+				() => headerLines,
 				() => collapsedTail,
 				() => `${expandedInstructions}\n\n${onboarding}`,
 				this.getStartupExpansionState(),
