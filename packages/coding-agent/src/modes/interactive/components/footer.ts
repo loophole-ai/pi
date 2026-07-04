@@ -4,6 +4,7 @@ import type { AgentSession } from "../../../core/agent-session.ts";
 import { areExperimentalFeaturesEnabled } from "../../../core/experimental.ts";
 import type { ReadonlyFooterDataProvider } from "../../../core/footer-data-provider.ts";
 import { theme } from "../theme/theme.ts";
+import { keyText } from "./keybinding-hints.ts";
 
 /**
  * Sanitize text for display in a single-line status.
@@ -50,6 +51,7 @@ export class FooterComponent implements Component {
 	private autoCompactEnabled = true;
 	private session: AgentSession;
 	private footerData: ReadonlyFooterDataProvider;
+	private mode: "plan" | "act" = "act";
 
 	constructor(session: AgentSession, footerData: ReadonlyFooterDataProvider) {
 		this.session = session;
@@ -62,6 +64,20 @@ export class FooterComponent implements Component {
 
 	setAutoCompactEnabled(enabled: boolean): void {
 		this.autoCompactEnabled = enabled;
+	}
+
+	getMode(): "plan" | "act" {
+		return this.mode;
+	}
+
+	/**
+	 * Visual indicator only, mirroring tools like Cline's Plan/Act toggle.
+	 * Does not currently change agent behavior (tool execution runs the same
+	 * in both modes) — it's a place to hang that distinction later.
+	 */
+	toggleMode(): "plan" | "act" {
+		this.mode = this.mode === "act" ? "plan" : "act";
+		return this.mode;
 	}
 
 	/**
@@ -169,6 +185,13 @@ export class FooterComponent implements Component {
 		// Add model name on the right side, plus thinking level if model supports it
 		const modelName = state.model?.id || "no-model";
 
+		// Visual-only Plan/Act indicator (see toggleMode) shown next to the model name
+		const modeHint = theme.fg("dim", ` (${keyText("app.mode.toggle")})`);
+		const modeBadge =
+			this.mode === "plan"
+				? `${theme.fg("warning", theme.bold("Plan"))}${modeHint}`
+				: `${theme.fg("success", theme.bold("Act"))}${modeHint}`;
+
 		let statsLeftWidth = visibleWidth(statsLeft);
 
 		// If statsLeft is too wide, truncate it
@@ -181,22 +204,22 @@ export class FooterComponent implements Component {
 		const minPadding = 2;
 
 		// Add thinking level indicator if model supports reasoning
-		let rightSideWithoutProvider = modelName;
+		let modelSegment = modelName;
 		if (state.model?.reasoning) {
 			const thinkingLevel = state.thinkingLevel || "off";
-			rightSideWithoutProvider =
-				thinkingLevel === "off" ? `${modelName} • thinking off` : `${modelName} • ${thinkingLevel}`;
+			modelSegment = thinkingLevel === "off" ? `${modelName} • thinking off` : `${modelName} • ${thinkingLevel}`;
 		}
 
 		// Prepend the provider in parentheses if there are multiple providers and there's enough room
-		let rightSide = rightSideWithoutProvider;
 		if (this.footerData.getAvailableProviderCount() > 1 && state.model) {
-			rightSide = `(${state.model!.provider}) ${rightSideWithoutProvider}`;
-			if (statsLeftWidth + minPadding + visibleWidth(rightSide) > width) {
-				// Too wide, fall back
-				rightSide = rightSideWithoutProvider;
+			const withProvider = `(${state.model!.provider}) ${modelSegment}`;
+			const candidate = `${modeBadge} · ${withProvider}`;
+			if (statsLeftWidth + minPadding + visibleWidth(candidate) <= width) {
+				modelSegment = withProvider;
 			}
 		}
+
+		const rightSide = `${modeBadge} · ${modelSegment}`;
 
 		const rightSideWidth = visibleWidth(rightSide);
 		const totalNeeded = statsLeftWidth + minPadding + rightSideWidth;

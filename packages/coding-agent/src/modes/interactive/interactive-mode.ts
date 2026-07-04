@@ -179,6 +179,75 @@ class ExpandableText extends Text implements Expandable {
 	}
 }
 
+/**
+ * Center a single line of text within the given terminal width, based on
+ * its visible (ANSI-stripped) width. Lines wider than the target width are
+ * left untouched.
+ */
+function centerLine(line: string, width: number): string {
+	const contentWidth = visibleWidth(line);
+	if (contentWidth >= width) return line;
+	const leftPad = Math.floor((width - contentWidth) / 2);
+	return leftPad > 0 ? " ".repeat(leftPad) + line : line;
+}
+
+function centerBlock(lines: string[], width: number): string {
+	return lines.map((line) => centerLine(line, width)).join("\n");
+}
+
+/**
+ * Welcome banner: a centered ASCII mark, app name, tagline, and a tooltip-style
+ * hint line, followed by (collapsed) a short "press for more" nudge or
+ * (expanded) the full keybinding list and onboarding note. The centered block
+ * is recomputed on every render since it depends on the current terminal width.
+ */
+class WelcomeBanner extends Text implements Expandable {
+	private readonly getCenteredLines: () => string[];
+	private readonly getCollapsedTail: () => string;
+	private readonly getExpandedTail: () => string;
+	private expanded: boolean;
+
+	constructor(
+		getCenteredLines: () => string[],
+		getCollapsedTail: () => string,
+		getExpandedTail: () => string,
+		expanded = false,
+	) {
+		super("", 0, 0);
+		this.getCenteredLines = getCenteredLines;
+		this.getCollapsedTail = getCollapsedTail;
+		this.getExpandedTail = getExpandedTail;
+		this.expanded = expanded;
+	}
+
+	setExpanded(expanded: boolean): void {
+		this.expanded = expanded;
+		this.invalidate();
+	}
+
+	render(width: number): string[] {
+		const centered = centerBlock(this.getCenteredLines(), width);
+		const tail = this.expanded ? this.getExpandedTail() : this.getCollapsedTail();
+		this.setText(`${centered}\n\n${tail}`);
+		return super.render(width);
+	}
+}
+
+/** ASCII mark for the welcome banner: a ring, evoking "loophole". */
+const WELCOME_LOGO_LINES = [
+	"    ████████████████",
+	"   ██████████████████",
+	"  ███████      ███████",
+	" ██████          ██████",
+	" ██████     •    ██████",
+	" ██████          ██████",
+	"  ███████      ███████",
+	"   ██████████████████",
+	"    ████████████████",
+];
+
+const WELCOME_TAGLINE = "There's always a way through.";
+
 type CompactionQueuedMessage = {
 	text: string;
 	mode: "steer" | "followUp";
@@ -677,7 +746,21 @@ export class InteractiveMode {
 
 		// Add header with keybindings from config (unless silenced)
 		if (this.options.verbose || !this.settingsManager.getQuietStartup()) {
-			const logo = theme.bold(theme.fg("accent", APP_NAME)) + theme.fg("dim", ` v${this.version}`);
+			const nameLine = theme.bold(theme.fg("accent", "Loophole Code"));
+			const taglineLine = theme.bold(WELCOME_TAGLINE);
+			const hintLine = [
+				rawKeyHint("/", "for commands"),
+				rawKeyHint("!", "to run bash"),
+				rawKeyHint("drop files", "to attach"),
+			].join(theme.fg("muted", " · "));
+			const centeredLines = [
+				...WELCOME_LOGO_LINES.map((line) => theme.fg("accent", line)),
+				"",
+				nameLine,
+				taglineLine,
+				"",
+				hintLine,
+			];
 
 			// Build startup instructions using keybinding hint helpers
 			const hint = (keybinding: AppKeybinding, description: string) => keyHint(keybinding, description);
@@ -703,27 +786,16 @@ export class InteractiveMode {
 				hint("app.clipboard.pasteImage", "to paste image"),
 				rawKeyHint("drop files", "to attach"),
 			].join("\n");
-			const compactInstructions = [
-				hint("app.interrupt", "interrupt"),
-				rawKeyHint(`${keyText("app.clear")}/${keyText("app.exit")}`, "clear/exit"),
-				rawKeyHint("/", "commands"),
-				rawKeyHint("!", "bash"),
-				hint("app.tools.expand", "more"),
-			].join(theme.fg("muted", " · "));
-			const compactOnboarding = theme.fg(
-				"dim",
-				`Press ${keyText("app.tools.expand")} to show full startup help and loaded resources.`,
-			);
+			const collapsedTail = keyHint("app.tools.expand", "for the full command list");
 			const onboarding = theme.fg(
 				"dim",
-				`Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.`,
+				"Loophole Code can explain its own features and look up its docs. Ask it how to use or extend Loophole Code.",
 			);
-			this.builtInHeader = new ExpandableText(
-				() => `${logo}\n${compactInstructions}\n${compactOnboarding}\n\n${onboarding}`,
-				() => `${logo}\n${expandedInstructions}\n\n${onboarding}`,
+			this.builtInHeader = new WelcomeBanner(
+				() => centeredLines,
+				() => collapsedTail,
+				() => `${expandedInstructions}\n\n${onboarding}`,
 				this.getStartupExpansionState(),
-				1,
-				0,
 			);
 
 			// Setup UI layout
@@ -2512,6 +2584,7 @@ export class InteractiveMode {
 		this.defaultEditor.onAction("app.model.select", () => this.showModelSelector());
 		this.defaultEditor.onAction("app.tools.expand", () => this.toggleToolOutputExpansion());
 		this.defaultEditor.onAction("app.thinking.toggle", () => this.toggleThinkingBlockVisibility());
+		this.defaultEditor.onAction("app.mode.toggle", () => this.toggleAgentMode());
 		this.defaultEditor.onAction("app.editor.external", () => this.openExternalEditor());
 		this.defaultEditor.onAction("app.message.followUp", () => this.handleFollowUp());
 		this.defaultEditor.onAction("app.message.dequeue", () => this.handleDequeue());
@@ -3635,6 +3708,15 @@ export class InteractiveMode {
 
 	private toggleToolOutputExpansion(): void {
 		this.setToolsExpanded(!this.toolOutputExpanded);
+	}
+
+	/**
+	 * Visual-only Plan/Act toggle (see FooterComponent.toggleMode). Does not
+	 * currently change how the agent behaves.
+	 */
+	private toggleAgentMode(): void {
+		this.footer.toggleMode();
+		this.ui.requestRender();
 	}
 
 	private setToolsExpanded(expanded: boolean): void {
