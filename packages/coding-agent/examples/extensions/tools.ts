@@ -5,13 +5,13 @@
  * Tool selection persists across session reloads and respects branch navigation.
  *
  * Usage:
- * 1. Copy this file to ~/.pi/agent/extensions/ or your project's .pi/extensions/
+ * 1. Copy this file to ~/.loophole-code/agent/extensions/ or your project's .loophole-code/extensions/
  * 2. Use /tools to open the tool selector
  */
 
-import type { ExtensionAPI, ExtensionContext, ToolInfo } from "@earendil-works/pi-coding-agent";
-import { getSettingsListTheme } from "@earendil-works/pi-coding-agent";
-import { Container, type SettingItem, SettingsList } from "@earendil-works/pi-tui";
+import type { ExtensionAPI, ExtensionContext, ToolInfo } from "@loophole-ai/loophole-code-coding-agent";
+import { getSettingsListTheme } from "@loophole-ai/loophole-code-coding-agent";
+import { Container, type SettingItem, SettingsList } from "@loophole-ai/loophole-code-tui";
 
 // State persisted to session
 interface ToolsState {

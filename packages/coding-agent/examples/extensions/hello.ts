@@ -2,8 +2,8 @@
  * Hello Tool - Minimal custom tool example
  */
 
-import { Type } from "@earendil-works/pi-ai";
-import { defineTool, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { Type } from "@loophole-ai/loophole-code-ai";
+import { defineTool, type ExtensionAPI } from "@loophole-ai/loophole-code-coding-agent";
 
 const helloTool = defineTool({
 	name: "hello",

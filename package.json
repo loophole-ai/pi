@@ -1,5 +1,5 @@
 {
-	"name": "pi-monorepo",
+	"name": "loophole-code-monorepo",
 	"private": true,
 	"type": "module",
 	"workspaces": [

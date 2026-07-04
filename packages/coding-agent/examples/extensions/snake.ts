@@ -2,8 +2,8 @@
  * Snake game extension - play snake with /snake command
  */
 
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { matchesKey, visibleWidth } from "@earendil-works/pi-tui";
+import type { ExtensionAPI } from "@loophole-ai/loophole-code-coding-agent";
+import { matchesKey, visibleWidth } from "@loophole-ai/loophole-code-tui";
 
 const GAME_WIDTH = 40;
 const GAME_HEIGHT = 15;

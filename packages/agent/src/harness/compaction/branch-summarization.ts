@@ -1,4 +1,4 @@
-import type { Model, Models } from "@earendil-works/pi-ai";
+import type { Model, Models } from "@loophole-ai/loophole-code-ai";
 
 import type { AgentMessage } from "../../types.ts";
 import {

@@ -1,7 +1,7 @@
-import { complete, getModel } from "@earendil-works/pi-ai/compat";
-import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
-import { DynamicBorder, getMarkdownTheme } from "@earendil-works/pi-coding-agent";
-import { Container, Markdown, matchesKey, Text } from "@earendil-works/pi-tui";
+import { complete, getModel } from "@loophole-ai/loophole-code-ai/compat";
+import type { ExtensionAPI, ExtensionCommandContext } from "@loophole-ai/loophole-code-coding-agent";
+import { DynamicBorder, getMarkdownTheme } from "@loophole-ai/loophole-code-coding-agent";
+import { Container, Markdown, matchesKey, Text } from "@loophole-ai/loophole-code-tui";
 
 type ContentBlock = {
 	type?: string;

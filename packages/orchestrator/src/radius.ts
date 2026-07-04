@@ -1,5 +1,5 @@
 import { hostname, platform } from "node:os";
-import { AuthStorage, type OAuthCredential } from "@earendil-works/pi-coding-agent";
+import { AuthStorage, type OAuthCredential } from "@loophole-ai/loophole-code-coding-agent";
 import { getOrchestratorDir, getSocketPath, VERSION } from "./config.ts";
 import { loadMachine, saveMachine } from "./storage.ts";
 import type { InstanceRecord, MachineRecord, RadiusRegistration } from "./types.ts";
@@ -104,11 +104,11 @@ function logRadiusRetry(scope: string, action: string, delayMs: number, failureC
 }
 
 export function getRadiusUrl(): string {
-	return process.env.PI_RADIUS_URL || DEFAULT_RADIUS_URL;
+	return process.env.LOOPHOLE_RADIUS_URL || DEFAULT_RADIUS_URL;
 }
 
 export function getRadiusOrchestratorBaseUrl(): string {
-	const explicitUrl = process.env.PI_RADIUS_ORCHESTRATOR_URL;
+	const explicitUrl = process.env.LOOPHOLE_RADIUS_ORCHESTRATOR_URL;
 	if (explicitUrl) {
 		return explicitUrl;
 	}
@@ -133,16 +133,16 @@ export function getRadiusAccessToken(): string {
 		return storedCredential.access;
 	}
 
-	const apiKey = process.env.PI_RADIUS_API_KEY;
+	const apiKey = process.env.LOOPHOLE_RADIUS_API_KEY;
 	if (apiKey) {
 		return apiKey;
 	}
 
-	throw new Error("Radius credentials are required in ~/.pi/agent/auth.json or PI_RADIUS_API_KEY");
+	throw new Error("Radius credentials are required in ~/.loophole-code/agent/auth.json or LOOPHOLE_RADIUS_API_KEY");
 }
 
 export function isRadiusEnabled(): boolean {
-	return !!getStoredRadiusCredential()?.access || !!process.env.PI_RADIUS_API_KEY;
+	return !!getStoredRadiusCredential()?.access || !!process.env.LOOPHOLE_RADIUS_API_KEY;
 }
 
 export class RadiusPresence {

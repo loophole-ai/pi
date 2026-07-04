@@ -7,9 +7,9 @@ import type {
 	Context,
 	Model,
 	OpenAICompletionsCompat,
-} from "@earendil-works/pi-ai/compat";
-import { getApiProvider } from "@earendil-works/pi-ai/compat";
-import { getOAuthProvider } from "@earendil-works/pi-ai/oauth";
+} from "@loophole-ai/loophole-code-ai/compat";
+import { getApiProvider } from "@loophole-ai/loophole-code-ai/compat";
+import { getOAuthProvider } from "@loophole-ai/loophole-code-ai/oauth";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { AuthStorage } from "../src/core/auth-storage.ts";
 import { clearApiKeyCache, ModelRegistry, type ProviderConfigInput } from "../src/core/model-registry.ts";

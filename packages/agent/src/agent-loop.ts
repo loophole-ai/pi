@@ -10,7 +10,7 @@ import {
 	streamSimple,
 	type ToolResultMessage,
 	validateToolArguments,
-} from "@earendil-works/pi-ai/compat";
+} from "@loophole-ai/loophole-code-ai/compat";
 import type {
 	AgentContext,
 	AgentEvent,

@@ -5,7 +5,7 @@
  * Requires: npm install in this directory
  */
 
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI } from "@loophole-ai/loophole-code-coding-agent";
 import ms from "ms";
 import { Type } from "typebox";
 

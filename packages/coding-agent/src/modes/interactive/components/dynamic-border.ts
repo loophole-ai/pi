@@ -1,4 +1,4 @@
-import type { Component } from "@earendil-works/pi-tui";
+import type { Component } from "@loophole-ai/loophole-code-tui";
 import { theme } from "../theme/theme.ts";
 
 /**

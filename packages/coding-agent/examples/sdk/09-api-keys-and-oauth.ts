@@ -4,10 +4,15 @@
  * Configure API key resolution via AuthStorage and ModelRegistry.
  */
 
-import { AuthStorage, createAgentSession, ModelRegistry, SessionManager } from "@earendil-works/pi-coding-agent";
+import {
+	AuthStorage,
+	createAgentSession,
+	ModelRegistry,
+	SessionManager,
+} from "@loophole-ai/loophole-code-coding-agent";
 
-// Default: AuthStorage uses ~/.pi/agent/auth.json
-// ModelRegistry loads built-in + custom models from ~/.pi/agent/models.json
+// Default: AuthStorage uses ~/.loophole-code/agent/auth.json
+// ModelRegistry loads built-in + custom models from ~/.loophole-code/agent/models.json
 const authStorage = AuthStorage.create();
 const modelRegistry = ModelRegistry.create(authStorage);
 

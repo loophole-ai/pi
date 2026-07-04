@@ -22,7 +22,7 @@ function collectPackageJsonFiles(directory) {
 }
 
 function isInternalWorkspaceDependency(name) {
-	return name.startsWith("@earendil-works/pi-");
+	return name.startsWith("@loophole-ai/loophole-code-");
 }
 
 function isNonRegistrySpecifier(specifier) {

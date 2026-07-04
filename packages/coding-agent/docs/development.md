@@ -14,7 +14,7 @@ npm run build
 Run from source:
 
 ```bash
-/path/to/pi-mono/pi-test.sh
+/path/to/pi-mono/loophole-code-test.sh
 ```
 
 The script can be run from any directory. Pi keeps the caller's current working directory.
@@ -26,8 +26,8 @@ Configure via `package.json`:
 ```json
 {
   "piConfig": {
-    "name": "pi",
-    "configDir": ".pi"
+    "name": "loophole",
+    "configDir": ".loophole-code"
   }
 }
 ```
@@ -48,7 +48,7 @@ Never use `__dirname` directly for package assets.
 
 ## Debug Command
 
-`/debug` (hidden) writes to `~/.pi/agent/pi-debug.log`:
+`/debug` (hidden) writes to `~/.loophole-code/agent/loophole-code-debug.log`:
 - Rendered TUI lines with ANSI codes
 - Last messages sent to the LLM
 

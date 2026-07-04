@@ -5,7 +5,7 @@
  * Shows turn progress with themed colors.
  */
 
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI } from "@loophole-ai/loophole-code-coding-agent";
 
 export default function (pi: ExtensionAPI) {
 	let turnCount = 0;

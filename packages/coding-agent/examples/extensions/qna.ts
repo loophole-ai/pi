@@ -7,9 +7,9 @@
  * 3. Loads the result into the editor for user to fill in answers
  */
 
-import { complete, type UserMessage } from "@earendil-works/pi-ai/compat";
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { BorderedLoader } from "@earendil-works/pi-coding-agent";
+import { complete, type UserMessage } from "@loophole-ai/loophole-code-ai/compat";
+import type { ExtensionAPI } from "@loophole-ai/loophole-code-coding-agent";
+import { BorderedLoader } from "@loophole-ai/loophole-code-coding-agent";
 
 const SYSTEM_PROMPT = `You are a question extractor. Given text from a conversation, extract any questions that need answering and format them for the user to fill in.
 

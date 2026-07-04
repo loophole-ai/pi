@@ -1,5 +1,5 @@
 {
-	"name": "@earendil-works/pi-orchestrator",
+	"name": "@loophole-ai/loophole-code-orchestrator",
 	"version": "0.80.3",
 	"description": "experimental orchestrator package for pi",
 	"type": "module",
@@ -37,7 +37,7 @@
 		"node": ">=22.19.0"
 	},
 	"dependencies": {
-		"@earendil-works/pi-coding-agent": "^0.80.3"
+		"@loophole-ai/loophole-code-coding-agent": "^0.80.3"
 	},
 	"devDependencies": {
 		"shx": "0.4.0"

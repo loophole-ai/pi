@@ -1,4 +1,4 @@
-import { bedrockProviderModule } from "@earendil-works/pi-ai/bedrock-provider";
-import { setBedrockProviderModule } from "@earendil-works/pi-ai/compat";
+import { bedrockProviderModule } from "@loophole-ai/loophole-code-ai/bedrock-provider";
+import { setBedrockProviderModule } from "@loophole-ai/loophole-code-ai/compat";
 
 setBedrockProviderModule(bedrockProviderModule);
